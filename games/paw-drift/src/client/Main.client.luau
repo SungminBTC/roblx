@@ -1,4 +1,4 @@
--- Client entry point: wires input, driving, HUD, camera and mascots together.
+-- Client entry point: wires input, driving, HUD, camera, effects and mascots together.
 
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
@@ -11,6 +11,7 @@ local TimeFormat = require(ReplicatedStorage:WaitForChild("Common"):WaitForChild
 local DriveModel = require(Shared:WaitForChild("DriveModel"))
 local Strings = require(Shared:WaitForChild("Strings"))
 local ChaseCamera = require(script.Parent:WaitForChild("ChaseCamera"))
+local Effects = require(script.Parent:WaitForChild("Effects"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
 local InputReader = require(script.Parent:WaitForChild("InputReader"))
 local KartController = require(script.Parent:WaitForChild("KartController"))
@@ -32,6 +33,7 @@ local hud = Hud.new(strings)
 local touch = TouchControls.new()
 local input = InputReader.new(touch)
 local camera = ChaseCamera.new()
+local effects = Effects.new()
 local mascots = MascotAnimator.new()
 
 -- Banners --------------------------------------------------------------------
@@ -115,15 +117,16 @@ local function updateLayout(driving)
 	if toggled or viewport.X ~= lastWidth or viewport.Y ~= lastHeight then
 		lastWidth, lastHeight = viewport.X, viewport.Y
 		local scale = hud:setViewport(viewport.X, viewport.Y)
-		local panelRight = showTouch and touch:layout(viewport.X, viewport.Y, scale) or nil
+		local panelRight = showTouch and touch:layout(viewport.X, viewport.Y, scale, hud.topInset) or nil
 		hud:setPanelRight(panelRight, viewport.X)
 	end
 end
 
 RunService.RenderStepped:Connect(function(dt)
 	dt = math.min(dt, MAX_STEP)
+	local frameInput = nil
 	if kart.drive then
-		local frameInput = input:read()
+		frameInput = input:read()
 		if frameInput.reset then
 			ResetKartEvent:FireServer()
 		end
@@ -134,6 +137,7 @@ RunService.RenderStepped:Connect(function(dt)
 	local drive = kart.drive
 	updateLayout(drive ~= nil)
 	hud:update(drive, kart.chassis)
+	effects:update(drive, kart.chassis, frameInput, dt)
 	if drive then
 		touch:update(drive)
 		camera:update(drive, kart.chassis, dt)

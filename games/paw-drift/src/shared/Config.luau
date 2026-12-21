@@ -70,11 +70,26 @@ Config.MASCOT_SWAY_DEGREES = 5 -- base tilt (degrees), scaled per part by Mascot
 Config.MASCOT_ANIM_RANGE = 420 -- mascots further than this from the camera are skipped
 Config.MASCOT_ANIM_MAX_PARTS = 360 -- cap on parts updated per frame
 
+-- Scenery --------------------------------------------------------------------
+Config.ENABLE_SCENERY = true -- trees, hills, grandstands and trackside props
+
+-- Driving effects (juice) -----------------------------------------------------
+Config.EFFECTS_ENABLED = true -- drift sparks/smoke, skid trails, exhaust flames
+Config.SPEED_LINES_ENABLED = true -- subtle edge lines while boosting
+Config.DRIFT_SPARK_COLOR_BLUE = Color3.fromRGB(95, 180, 255)
+Config.DRIFT_SPARK_COLOR_ORANGE = Color3.fromRGB(255, 156, 54)
+Config.EXHAUST_COLOR_TURBO = Color3.fromRGB(255, 170, 60)
+Config.EXHAUST_COLOR_N2O = Color3.fromRGB(90, 220, 255)
+Config.EXHAUST_COLOR_PAD = Color3.fromRGB(110, 255, 200)
+Config.PAD_PULSE_SPEED = 5.5 -- boost-pad chevron wave speed (rad/s)
+
 -- Camera ---------------------------------------------------------------------
 Config.CAMERA_DISTANCE = 21
 Config.CAMERA_HEIGHT = 8.5
 Config.CAMERA_LOOK_HEIGHT = 2.2
 Config.CAMERA_YAW_RATE = 7 -- how fast the camera follows the travel direction
 Config.BASE_FOV = 70 -- boosts widen this further
+Config.BOOST_FOV_KICK = 7 -- extra degrees that fade in quickly when a boost starts
+Config.BOOST_CAMERA_PULLBACK = 2.2 -- studs the camera eases back during a boost
 
 return Config

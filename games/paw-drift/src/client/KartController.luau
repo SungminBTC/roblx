@@ -34,7 +34,7 @@ local function seatedChassis()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
 	if not (seat and seat:IsA("VehicleSeat") and seat.Parent) then
-		return nil
+		return nil, nil
 	end
 	local chassis = seat.Parent:FindFirstChild("Chassis")
 	if
@@ -43,9 +43,9 @@ local function seatedChassis()
 		and chassis:FindFirstChild("LinearVelocity")
 		and chassis:FindFirstChild("AngularVelocity")
 	then
-		return chassis
+		return seat, chassis
 	end
-	return nil
+	return seat, nil
 end
 
 function KartController.new(onEvent, onAligned)
@@ -87,7 +87,11 @@ end
 
 -- Starts or stops driving to match where the player is sitting.
 function KartController:refresh()
-	local chassis = seatedChassis()
+	local seat, chassis = seatedChassis()
+	-- Second line of defence against Roblox's built-in VehicleSeat speed bar
+	if seat then
+		seat.HeadsUpDisplay = false
+	end
 	if chassis == self.chassis then
 		return
 	end

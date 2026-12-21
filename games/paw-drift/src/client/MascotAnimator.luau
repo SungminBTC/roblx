@@ -1,7 +1,8 @@
 --[[
 	MascotAnimator
-	Client-only idle animation for the parts that MascotBuilder tags with MascotMode.
-	Distant mascots are skipped and the work per frame is capped.
+	Client-only idle animation for parts tagged with MascotMode: mascot heads, tails
+	and flags plus the grandstand crowd. Distant parts are skipped and the work per
+	frame is capped.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,21 +17,23 @@ function MascotAnimator.new()
 	local self = setmetatable({ entries = {}, time = 0 }, MascotAnimator)
 	if Config.ENABLE_MASCOTS then
 		-- The server generates the map at startup, so parts may still be arriving
-		local function track(folder)
-			if folder.Name ~= "Mascots" then
+		local function track(root)
+			if root.Name ~= "Mascots" and root.Name ~= "Scenery" then
 				return
 			end
-			folder.DescendantAdded:Connect(function(part)
+			root.DescendantAdded:Connect(function(part)
 				self:_add(part)
 			end)
-			for _, part in ipairs(folder:GetDescendants()) do
+			for _, part in ipairs(root:GetDescendants()) do
 				self:_add(part)
 			end
 		end
 		Workspace.ChildAdded:Connect(track)
-		local existing = Workspace:FindFirstChild("Mascots")
-		if existing then
-			track(existing)
+		for _, name in ipairs({ "Mascots", "Scenery" }) do
+			local existing = Workspace:FindFirstChild(name)
+			if existing then
+				track(existing)
+			end
 		end
 	end
 	return self

@@ -52,19 +52,21 @@ TrackLayout.GROUND = { size = { 900, 2, 560 }, position = { 0, -1.5, 135 } }
 TrackLayout.GROUND_TOP = -0.5
 
 -- lateral: offset from the centreline; positive is the infield, negative the outside.
+-- Mascot photo spots: outside the barrier on corners and straights, with one
+-- infield spot before the start line. Keep lateral >= 32 for scaled pedestals.
 TrackLayout.MASCOTS = {
-	{ name = "Mascot_Cat_StartLeft", kind = "Cat", arc = 8, lateral = -31, scale = 1.30 },
-	{ name = "Mascot_Bear_StartRight", kind = "Bear", arc = 8, lateral = 31, scale = 1.28 },
-	{ name = "Mascot_Chihuahua_StartDuo", kind = "Chihuahua", arc = 19, lateral = -31, scale = 1.42 },
-	{ name = "Mascot_Bear_BoostPad1", kind = "Bear", arc = 95, lateral = -30, scale = 1.20 },
-	{ name = "Mascot_Cat_Sweeper1", kind = "Cat", arc = 355, lateral = -32, scale = 1.20 },
-	{ name = "Mascot_Bear_Checkpoint1", kind = "Bear", arc = 446, lateral = -31, scale = 1.20 },
-	{ name = "Mascot_Chihuahua_TopRightCurve", kind = "Chihuahua", arc = 532, lateral = -32, scale = 1.38 },
-	{ name = "Mascot_Cat_Checkpoint2", kind = "Cat", arc = 1063, lateral = -32, scale = 1.22 },
-	{ name = "Mascot_Bear_LeftCurve", kind = "Bear", arc = 1242, lateral = -32, scale = 1.20 },
-	{ name = "Mascot_Chihuahua_Checkpoint3", kind = "Chihuahua", arc = 1336, lateral = -31, scale = 1.36 },
-	{ name = "Mascot_Cat_Checkpoint4", kind = "Cat", arc = 1600, lateral = -31, scale = 1.22 },
-	{ name = "Mascot_Chihuahua_BoostPad2", kind = "Chihuahua", arc = 1654, lateral = -30, scale = 1.40 },
+	{ name = "Mascot_Cat_StartLeft", kind = "Cat", arc = -26, lateral = -32.5, scale = 1.34 },
+	{ name = "Mascot_Bear_StartRight", kind = "Bear", arc = -14, lateral = 31, scale = 1.30 },
+	{ name = "Mascot_Chihuahua_StartDuo", kind = "Chihuahua", arc = -38, lateral = -32.5, scale = 1.44 },
+	{ name = "Mascot_Bear_BoostPad1", kind = "Bear", arc = 95, lateral = -32, scale = 1.24 },
+	{ name = "Mascot_Cat_Sweeper1", kind = "Cat", arc = 355, lateral = -32.5, scale = 1.24 },
+	{ name = "Mascot_Bear_Checkpoint1", kind = "Bear", arc = 446, lateral = -32, scale = 1.24 },
+	{ name = "Mascot_Chihuahua_TopRightCurve", kind = "Chihuahua", arc = 532, lateral = -32.5, scale = 1.42 },
+	{ name = "Mascot_Cat_Checkpoint2", kind = "Cat", arc = 1067, lateral = -32.5, scale = 1.26 },
+	{ name = "Mascot_Bear_LeftCurve", kind = "Bear", arc = 1242, lateral = -32, scale = 1.24 },
+	{ name = "Mascot_Chihuahua_Checkpoint3", kind = "Chihuahua", arc = 1336, lateral = -32.5, scale = 1.40 },
+	{ name = "Mascot_Cat_Checkpoint4", kind = "Cat", arc = 1600, lateral = -32, scale = 1.26 },
+	{ name = "Mascot_Chihuahua_BoostPad2", kind = "Chihuahua", arc = 1654, lateral = -32.5, scale = 1.44 },
 }
 
 return TrackLayout

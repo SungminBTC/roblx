@@ -11,7 +11,10 @@ An arcade kart racer for Roblox. Hold a drift to charge a mini-turbo, bank N2O b
 - Drifting with blue and orange mini-turbos, stored N2O and boost pads
 - Keyboard and multi-touch controls, with one-handed auto-throttle on mobile
 - Server-checked checkpoints, lap times and a leaderboard
-- Twelve original animated mascots
+- Twelve original animated mascots on photo-spot pedestals
+- A full circuit world: 112 trees, bushes and flower beds, 20 distant hills, two roofed grandstands with a cheering crowd, lamps, flags, tyre walls, checkpoint portals, barrier banners, and an infield pond fountain, pit tents and control tower
+- Driving juice: drift sparks that shift from blue to orange, smoke, skid trails, exhaust flames, boost FOV kick, speed lines and pulsing boost pads
+- Drop-in Toolbox slots for karts, foliage and grandstands (see the [Toolbox swap guide](docs/toolbox-swap-guide.md))
 - English and Korean text, chosen from the player's locale
 
 ## Play it locally
@@ -61,12 +64,14 @@ To support more players, add karts to `KARTS` in [`TrackLayout.luau`](src/shared
 | --- | --- |
 | [`src/shared/Config.luau`](src/shared/Config.luau) | Every tuning value; see the [tuning guide](docs/tuning.md) |
 | [`src/shared/TrackLayout.luau`](src/shared/TrackLayout.luau) | Circuit shape, gates, pads, grid and mascot positions |
+| [`src/shared/HudLayout.luau`](src/shared/HudLayout.luau) | Responsive HUD and touch-button rectangles (badge, panel, hint) |
 | [`src/shared/DriveModel.luau`](src/shared/DriveModel.luau) | Kart handling, drift and boosts |
 | [`src/shared/LapTracker.luau`](src/shared/LapTracker.luau) | Lap and checkpoint rules |
 | [`src/shared/Strings.luau`](src/shared/Strings.luau) | Player-facing text |
-| [`src/server/World`](src/server/World) | Builds the track, karts, mascots and lighting |
+| [`src/server/World`](src/server/World) | Builds the track, karts, scenery, mascots and lighting |
 | [`src/server/Race`](src/server/Race) | Kart assignment and race flow |
-| [`src/client`](src/client) | Input, driving, HUD, touch controls, camera and mascot animation |
+| [`src/client`](src/client) | Input, driving, HUD, touch controls, camera, effects and animation |
+| [`docs/toolbox-swap-guide.md`](docs/toolbox-swap-guide.md) | How to swap Toolbox models into `ServerStorage.CustomAssets` |
 
 ## How driving works
 
@@ -80,6 +85,18 @@ The server decides progress. Every frame, it checks whether a kart has crossed i
 - An idle player who has started a race delays the grid reset until they finish or leave.
 - Times are not saved between sessions.
 
+## Custom assets (Toolbox)
+
+The world is generated from code, but every visible slot can be replaced with a
+Studio Toolbox model without touching the code. Drop a `Model` named `Kart_Blue`,
+`Kart_Red`, `Tree_Round`, `Tree_Blossom`, `Tree_Pine`, `Bush`, `Flower`,
+`Grandstand_Main` or `Grandstand_Infield` into `ServerStorage.CustomAssets`.
+The builder clones it in place of the procedural model and wires up welding,
+physics, effects and anchoring automatically.
+
+See [docs/toolbox-swap-guide.md](docs/toolbox-swap-guide.md) (Korean) for the full
+checklist, legal notes and troubleshooting.
+
 ## Mascots
 
-The cat, bear and chihuahua are original designs made only from basic parts. To add one, create a module in [`src/server/World/Mascots`](src/server/World/Mascots), register it in `MascotBuilder.luau` and place it in `TrackLayout.luau`. Tests check that mascots stay clear of the track.
+The cat, bear and chihuahua are original designs made only from basic parts. To add one, create a module in [`src/server/World/Mascots`](src/server/World/Mascots), register it in `MascotBuilder.luau` and place it in `TrackLayout.luau`. Tests check that mascots stay clear of the track. Each pedestal carries a neon rim and a small flag; keep mascot `lateral` at 32 studs or more so the scaled pedestal stays clear of the barrier.
