@@ -40,7 +40,7 @@ local CLASSES = {
 			ViewportSize = Vector2.new(1280, 720),
 		},
 	},
-	Humanoid = { "Instance", { Health = 100, Sit = false, SeatPart = ANY } },
+	Humanoid = { "Instance", { Health = 100, Sit = false, SeatPart = ANY, WalkSpeed = 16 } },
 
 	BasePart = {
 		"Instance",
@@ -64,7 +64,72 @@ local CLASSES = {
 	},
 	Part = { "BasePart", { Shape = Enum.PartType.Block } },
 	SpawnLocation = { "Part", { Neutral = false, Duration = 10 } },
-	VehicleSeat = { "BasePart", { MaxSpeed = 25, Torque = 10, TurnSpeed = 1, Occupant = ANY } },
+	VehicleSeat = {
+		"BasePart",
+		{ MaxSpeed = 25, Torque = 10, TurnSpeed = 1, Occupant = ANY, HeadsUpDisplay = true },
+	},
+
+	ProximityPrompt = {
+		"Instance",
+		{
+			ActionText = "Interact",
+			ObjectText = "",
+			HoldDuration = 0,
+			MaxActivationDistance = 10,
+			RequiresLineOfSight = true,
+			KeyboardKeyCode = Enum.KeyCode.E,
+			Enabled = true,
+		},
+	},
+	BillboardGui = {
+		"LayerCollector",
+		{
+			Size = UDim2.new(0, 200, 0, 50),
+			StudsOffset = Vector3.zero,
+			AlwaysOnTop = false,
+			MaxDistance = ANY,
+			Adornee = ANY,
+		},
+	},
+	ParticleEmitter = {
+		"Instance",
+		{
+			Enabled = ANY,
+			Rate = ANY,
+			Lifetime = ANY,
+			Speed = ANY,
+			SpreadAngle = ANY,
+			Acceleration = ANY,
+			Size = ANY,
+			Transparency = ANY,
+			Color = ANY,
+			LightEmission = ANY,
+			LightInfluence = ANY,
+			EmissionDirection = ANY,
+			Rotation = ANY,
+			RotSpeed = ANY,
+			Squash = ANY,
+		},
+	},
+	Trail = {
+		"Instance",
+		{
+			Enabled = ANY,
+			Attachment0 = ANY,
+			Attachment1 = ANY,
+			Lifetime = ANY,
+			MinLength = ANY,
+			FaceCamera = ANY,
+			Color = ANY,
+			Transparency = ANY,
+			WidthScale = ANY,
+			LightEmission = ANY,
+		},
+	},
+	PointLight = {
+		"Instance",
+		{ Brightness = 1, Range = 8, Color = WHITE, Enabled = true, Shadows = false },
+	},
 
 	LinearVelocity = {
 		"Instance",
@@ -113,6 +178,8 @@ local CLASSES = {
 			BackgroundTransparency = 0,
 			BorderSizePixel = 1,
 			Visible = true,
+			Rotation = 0,
+			ZIndex = 1,
 		},
 	},
 	Frame = { "GuiObject", {} },
@@ -129,6 +196,7 @@ local CLASSES = {
 			TextStrokeTransparency = 1,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Center,
+			TextWrapped = false,
 		},
 	},
 	TextButton = { "TextLabel", { AutoButtonColor = true } },
@@ -172,15 +240,20 @@ local CLASSES = {
 			EnvironmentDiffuseScale = 0,
 			EnvironmentSpecularScale = 0,
 			ShadowSoftness = 0,
+			ExposureCompensation = 0,
 		},
 	},
+	Clouds = { "Instance", { Cover = 0, Density = 0, Color = WHITE, Enabled = false } },
+	ServerStorage = { "Instance", {} },
+	GuiService = { "Instance", {} },
+	MarketplaceService = { "Instance", { ProcessReceipt = ANY } },
 }
 
 -- stylua: ignore
 local SIGNALS = {
-	"AncestryChanged", "ChildAdded", "DescendantAdded", "CharacterAdded", "CharacterRemoving", "Heartbeat",
+	"Activated", "AncestryChanged", "ChildAdded", "DescendantAdded", "CharacterAdded", "CharacterRemoving", "Heartbeat",
 	"InputBegan", "InputChanged", "InputEnded", "OnClientEvent", "OnServerEvent", "PlayerAdded",
-	"PlayerRemoving", "RenderStepped", "Seated",
+	"PlayerRemoving", "RenderStepped", "Seated", "Triggered",
 }
 local IS_SIGNAL = {}
 for _, name in ipairs(SIGNALS) do
@@ -190,7 +263,7 @@ end
 -- stylua: ignore
 local SERVICES = {
 	"Workspace", "Players", "ReplicatedStorage", "ServerScriptService", "StarterPlayer", "RunService",
-	"LocalizationService", "UserInputService", "Lighting",
+	"LocalizationService", "UserInputService", "Lighting", "ServerStorage", "GuiService", "MarketplaceService",
 }
 
 -- Resolves a class's inherited defaults once.
@@ -229,6 +302,8 @@ function RobloxWorld.new(host, globals)
 		modules = {},
 		keys = {}, -- [KeyCode] = true while held
 		output = {},
+		monetization = { passPrompts = {}, productPrompts = {}, owned = {} },
+		guiInset = Vector2.new(0, 36),
 	}, RobloxWorld)
 
 	-- Scheduler ----------------------------------------------------------------
@@ -483,6 +558,21 @@ function RobloxWorld.new(host, globals)
 		setParent(self, nil)
 		data[self].destroyed = true
 	end
+	function methods:Clone()
+		local state = data[self]
+		local copy = newInstance(state.className)
+		for key, value in pairs(state.values) do
+			data[copy].values[key] = value
+		end
+		for key, value in pairs(state.attributes) do
+			data[copy].attributes[key] = value
+		end
+		for _, child in ipairs(state.children) do
+			local childCopy = child:Clone()
+			childCopy.Parent = copy
+		end
+		return copy
+	end
 
 	-- Models and parts
 	function methods:PivotTo(cframe)
@@ -550,6 +640,18 @@ function RobloxWorld.new(host, globals)
 	function methods:IsKeyDown(key)
 		return world.keys[key] == true
 	end
+	function methods:GetGuiInset()
+		return world.guiInset, Vector2.new(0, 0)
+	end
+	function methods:PromptGamePassPurchase(player, id)
+		table.insert(world.monetization.passPrompts, { player = player, id = id })
+	end
+	function methods:PromptProductPurchase(player, id)
+		table.insert(world.monetization.productPrompts, { player = player, id = id })
+	end
+	function methods:UserOwnsGamePassAsync(_userId, id)
+		return world.monetization.owned[tostring(id)] == true
+	end
 
 	-- DataModel ---------------------------------------------------------------
 
@@ -583,7 +685,21 @@ function RobloxWorld.new(host, globals)
 		table.insert(world.output, table.concat({ ... }, " "))
 	end
 	base.Instance = { new = newInstance }
-	for _, name in ipairs({ "Vector2", "Vector3", "CFrame", "UDim", "UDim2", "Color3", "PhysicalProperties", "Enum" }) do
+	for _, name in ipairs({
+		"Vector2",
+		"Vector3",
+		"CFrame",
+		"UDim",
+		"UDim2",
+		"Color3",
+		"PhysicalProperties",
+		"NumberRange",
+		"NumberSequence",
+		"NumberSequenceKeypoint",
+		"ColorSequence",
+		"ColorSequenceKeypoint",
+		"Enum",
+	}) do
 		base[name] = RobloxTypes[name]
 	end
 	base.require = function(module)
@@ -633,7 +749,9 @@ function RobloxWorld:addPlayer(name, isLocal)
 	local player = new("Player")
 	player.Name = name
 	player.DisplayName = name
-	player.UserId = #self.players:GetPlayers() + 1
+	-- User ids are never reused, even after a player leaves.
+	self.userIdCounter = (self.userIdCounter or 0) + 1
+	player.UserId = self.userIdCounter
 	new("PlayerGui").Parent = player
 
 	local character = new("Model")

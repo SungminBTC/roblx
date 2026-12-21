@@ -9,6 +9,7 @@ Each game's map, scripts and settings live in this repository. Merging to `main`
 | Game | Genre | Status |
 | --- | --- | --- |
 | [Paw Drift!](games/paw-drift) | Arcade kart racing for desktop and mobile | In development |
+| [Steal a Paw!](games/steal-a-paw) | Steal, collect and showcase cute animal figures | In development |
 
 ## Quick start
 
