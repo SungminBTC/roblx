@@ -1,0 +1,20 @@
+# Built and working place files. The repository, not a place file, is the source of truth.
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+/dist/
+sourcemap.json
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Python, editors and operating systems
+__pycache__/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

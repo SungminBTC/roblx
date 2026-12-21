@@ -1,0 +1,72 @@
+name: Deploy
+
+# Publishes the games that changed whenever main moves. Run it by hand to deploy one
+# game again, or to upload a version for review without making it live.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Folder name under games/
+        required: true
+        default: paw-drift
+      publish:
+        description: Make the version live (off saves it without publishing)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  plan:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      games: ${{ steps.select.outputs.games }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: select
+        env:
+          BASE: ${{ github.event.before }}
+          GAME: ${{ inputs.game }}
+        run: |
+          games="$(python3 scripts/changed_games.py --base "$BASE" --game "$GAME")"
+          echo "games=$games" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.games != '[]'
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.plan.outputs.games) }}
+    # One deploy at a time per game. A newer queued run replaces an older one.
+    concurrency:
+      group: deploy-${{ matrix.game }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Build
+        env:
+          GAME: ${{ matrix.game }}
+        run: rojo build "games/$GAME" --output "$GAME.rbxl"
+      - name: Publish to Roblox
+        env:
+          GAME: ${{ matrix.game }}
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          SAVE_ONLY: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        run: |
+          if [ "$SAVE_ONLY" = "true" ]; then
+            python3 scripts/publish.py "$GAME" "$GAME.rbxl" --save-only
+          else
+            python3 scripts/publish.py "$GAME" "$GAME.rbxl"
+          fi

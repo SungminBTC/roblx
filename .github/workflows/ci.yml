@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate games and packages
+        run: python3 scripts/validate.py
+      - name: Test repository scripts
+        run: python3 -m unittest discover -s scripts/tests
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Test games
+        run: lune run tools/testing/run.luau
+      - name: Test the game template
+        run: |
+          python3 scripts/new_game.py ci-template "CI Template"
+          lune run tools/testing/run.luau games/ci-template
+          rojo build games/ci-template --output ci-template.rbxl
+          rm -r games/ci-template
+      - name: Build every game
+        run: |
+          mkdir -p dist
+          for game in games/*/; do
+            rojo build "$game" --output "dist/$(basename "$game").rbxl"
+          done
+
+  # Advisory: reports style problems without blocking a merge or a deploy.
+  style:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - run: stylua --check games packages templates tools
+      - run: selene games packages templates
+        if: always()

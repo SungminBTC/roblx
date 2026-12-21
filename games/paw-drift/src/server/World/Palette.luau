@@ -1,0 +1,55 @@
+-- Palette: every colour used by the world builders.
+
+return {
+	track = {
+		road = Color3.fromRGB(52, 54, 64),
+		curbRed = Color3.fromRGB(226, 48, 48),
+		curbWhite = Color3.fromRGB(244, 244, 248),
+		wall = Color3.fromRGB(228, 231, 240),
+		wallAccent = Color3.fromRGB(36, 74, 170),
+		grass = Color3.fromRGB(86, 150, 82),
+		spawnPad = Color3.fromRGB(30, 36, 52),
+		archBeam = Color3.fromRGB(22, 26, 38),
+		black = Color3.fromRGB(18, 18, 22),
+		white = Color3.fromRGB(245, 245, 248),
+		pad = Color3.fromRGB(0, 190, 255),
+		padStripe = Color3.fromRGB(235, 255, 255),
+		blueKart = Color3.fromRGB(32, 108, 255),
+		redKart = Color3.fromRGB(232, 54, 60),
+		darkPart = Color3.fromRGB(28, 30, 40),
+		seat = Color3.fromRGB(42, 44, 58),
+		tire = Color3.fromRGB(22, 22, 26),
+		headlight = Color3.fromRGB(255, 245, 200),
+		taillight = Color3.fromRGB(255, 40, 40),
+	},
+	mascot = {
+		-- Cat
+		cream = Color3.fromRGB(252, 238, 214),
+		mint = Color3.fromRGB(156, 232, 206),
+		mintPale = Color3.fromRGB(208, 246, 232),
+		sky = Color3.fromRGB(120, 198, 255),
+		skyPale = Color3.fromRGB(198, 232, 255),
+		pink = Color3.fromRGB(255, 178, 198),
+		-- Bear
+		honey = Color3.fromRGB(214, 150, 88),
+		caramel = Color3.fromRGB(170, 110, 62),
+		caramelDark = Color3.fromRGB(112, 72, 46),
+		coral = Color3.fromRGB(255, 126, 110),
+		coralPale = Color3.fromRGB(255, 196, 180),
+		-- Chihuahua
+		fawn = Color3.fromRGB(240, 198, 142),
+		fawnDark = Color3.fromRGB(206, 152, 102),
+		-- Shared and signage
+		eye = Color3.fromRGB(36, 40, 66),
+		shine = Color3.fromRGB(255, 252, 236),
+		black = Color3.fromRGB(26, 28, 38),
+		white = Color3.fromRGB(248, 248, 252),
+		gold = Color3.fromRGB(255, 214, 96),
+		pedCat = Color3.fromRGB(240, 236, 224),
+		pedBear = Color3.fromRGB(242, 226, 206),
+		pedChi = Color3.fromRGB(226, 238, 246),
+		signNavy = Color3.fromRGB(24, 30, 52),
+		signCream = Color3.fromRGB(255, 246, 226),
+		signCoral = Color3.fromRGB(255, 150, 130),
+	},
+}

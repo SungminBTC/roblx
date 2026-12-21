@@ -1,0 +1,8 @@
+{
+  "name": "{{NAME}}",
+  "version": "0.1.0",
+  "roblox": {
+    "universeId": null,
+    "placeId": null
+  }
+}

@@ -1,0 +1,11 @@
+return function(t)
+	t.test("the server and client start", function()
+		local world = t.newWorld()
+		world:startServer()
+		world:addPlayer("Tester", true)
+		world:startClient()
+		world:run(1)
+		t.expect.truthy(world.workspace:FindFirstChild("Spawn"), "players need somewhere to stand")
+		t.expect.equal(#world.output, 2)
+	end)
+end
