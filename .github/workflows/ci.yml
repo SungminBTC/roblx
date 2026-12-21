@@ -11,7 +11,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Validate games and packages
         run: python3 scripts/validate.py
       - name: Test repository scripts
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: CompeyDev/setup-rokit@v0.2.1
       - run: stylua --check games packages templates tools
       - run: selene games packages templates
