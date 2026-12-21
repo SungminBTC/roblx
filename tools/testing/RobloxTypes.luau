@@ -199,6 +199,57 @@ function PhysicalProperties.new(density, friction, elasticity)
 end
 Types.PhysicalProperties = PhysicalProperties
 
+-- Particle and trail value types ----------------------------------------------
+
+local NumberRange = { __type = "NumberRange" }
+NumberRange.__index = NumberRange
+function NumberRange.new(min, max)
+	return setmetatable({ Min = min, Max = max or min }, NumberRange)
+end
+Types.NumberRange = NumberRange
+
+local NumberSequenceKeypoint = { __type = "NumberSequenceKeypoint" }
+NumberSequenceKeypoint.__index = NumberSequenceKeypoint
+function NumberSequenceKeypoint.new(time, value, envelope)
+	return setmetatable({ Time = time, Value = value, Envelope = envelope or 0 }, NumberSequenceKeypoint)
+end
+Types.NumberSequenceKeypoint = NumberSequenceKeypoint
+
+local NumberSequence = { __type = "NumberSequence" }
+NumberSequence.__index = NumberSequence
+function NumberSequence.new(first, second)
+	local keypoints
+	if type(first) == "table" then
+		keypoints = first
+	elseif second == nil then
+		keypoints = { NumberSequenceKeypoint.new(0, first), NumberSequenceKeypoint.new(1, first) }
+	else
+		keypoints = { NumberSequenceKeypoint.new(0, first), NumberSequenceKeypoint.new(1, second) }
+	end
+	return setmetatable({ Keypoints = keypoints }, NumberSequence)
+end
+Types.NumberSequence = NumberSequence
+
+local ColorSequenceKeypoint = { __type = "ColorSequenceKeypoint" }
+ColorSequenceKeypoint.__index = ColorSequenceKeypoint
+function ColorSequenceKeypoint.new(time, value)
+	return setmetatable({ Time = time, Value = value }, ColorSequenceKeypoint)
+end
+Types.ColorSequenceKeypoint = ColorSequenceKeypoint
+
+local ColorSequence = { __type = "ColorSequence" }
+ColorSequence.__index = ColorSequence
+function ColorSequence.new(first, second)
+	local keypoints
+	if type(first) == "table" then
+		keypoints = first
+	else
+		keypoints = { ColorSequenceKeypoint.new(0, first), ColorSequenceKeypoint.new(1, second or first) }
+	end
+	return setmetatable({ Keypoints = keypoints }, ColorSequence)
+end
+Types.ColorSequence = ColorSequence
+
 -- Enum ------------------------------------------------------------------------
 
 -- Listing items explicitly makes a misspelt enum fail a test instead of a live server.
@@ -206,10 +257,11 @@ local ENUM_ITEMS = {
 	ActuatorRelativeTo = "Attachment0 Attachment1 World",
 	CameraType = "Custom Fixed Scriptable",
 	Font = "Gotham GothamBold GothamBlack FredokaOne SourceSans",
-	KeyCode = "W A S D E R Up Down Left Right LeftShift RightShift Space LeftControl RightControl",
-	Material = "Plastic SmoothPlastic Neon Rubber Grass Asphalt Wood Metal Glass Concrete",
+	KeyCode = "W A S D E F R Up Down Left Right LeftShift RightShift Space LeftControl RightControl",
+	Material = "Plastic SmoothPlastic Neon Rubber Grass Asphalt Wood Metal Glass Concrete Snow Sand Fabric",
 	NormalId = "Front Back Left Right Top Bottom",
 	PartType = "Ball Block Cylinder Wedge",
+	ProductPurchaseDecision = "PurchaseGranted PurchaseDenied NotProcessedYet",
 	SurfaceGuiSizingMode = "FixedSize PixelsPerStud",
 	SurfaceType = "Smooth Studs",
 	TextXAlignment = "Left Center Right",
