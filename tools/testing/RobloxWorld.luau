@@ -27,13 +27,18 @@ local CLASSES = {
 	WeldConstraint = { "Instance", { Part0 = ANY, Part1 = ANY } },
 	IntValue = { "Instance", { Value = 0 } },
 	StringValue = { "Instance", { Value = "" } },
-	LuaSourceContainer = { "Instance", { path = "" } },
+	LuaSourceContainer = { "Instance", { path = "", source = "" } },
 	Script = { "LuaSourceContainer", {} },
 	LocalScript = { "LuaSourceContainer", {} },
 	ModuleScript = { "LuaSourceContainer", {} },
 	Camera = {
 		"Instance",
-		{ CFrame = ORIGIN, FieldOfView = 70, CameraType = Enum.CameraType.Custom, ViewportSize = Vector2.new(1280, 720) },
+		{
+			CFrame = ORIGIN,
+			FieldOfView = 70,
+			CameraType = Enum.CameraType.Custom,
+			ViewportSize = Vector2.new(1280, 720),
+		},
 	},
 	Humanoid = { "Instance", { Health = 100, Sit = false, SeatPart = ANY } },
 
@@ -214,7 +219,7 @@ end
 local RobloxWorld = {}
 RobloxWorld.__index = RobloxWorld
 
--- host: { read = function(path) -> source, load = function(source, name, env) -> function }
+-- host: { load = function(source, name, env) -> function }
 function RobloxWorld.new(host, globals)
 	local world = setmetatable({
 		host = host,
@@ -569,9 +574,11 @@ function RobloxWorld.new(host, globals)
 	base.game = game
 	base.workspace = world.workspace
 	base.task = task
-	base.os = { clock = function()
-		return world.time
-	end }
+	base.os = {
+		clock = function()
+			return world.time
+		end,
+	}
 	base.print = function(...)
 		table.insert(world.output, table.concat({ ... }, " "))
 	end
@@ -592,7 +599,7 @@ function RobloxWorld:_load(container)
 		env[key] = value
 	end
 	env.script = container
-	return self.host.load(self.host.read(container.path), container.path, env)
+	return self.host.load(container.source, container.path, env)
 end
 
 function RobloxWorld:require(module)

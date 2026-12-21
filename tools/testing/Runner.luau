@@ -37,6 +37,8 @@ local function mountPath(world, parent, path)
 					container.Name = string.sub(entry.name, 1, -#kind.suffix - 1)
 					assert(container.Name ~= "init", "The test runner does not support init files: " .. full)
 					container.path = full
+					-- Read now: Lune file access yields, which would stall simulated threads
+					container.source = host.read(full)
 					container.Parent = parent
 					break
 				end

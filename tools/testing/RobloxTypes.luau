@@ -174,6 +174,9 @@ UDim2.__index = UDim2
 function UDim2.new(xScale, xOffset, yScale, yOffset)
 	return setmetatable({ X = UDim.new(xScale, xOffset), Y = UDim.new(yScale, yOffset) }, UDim2)
 end
+function UDim2.fromScale(x, y)
+	return UDim2.new(x, 0, y, 0)
+end
 function UDim2.fromOffset(x, y)
 	return UDim2.new(0, x, 0, y)
 end

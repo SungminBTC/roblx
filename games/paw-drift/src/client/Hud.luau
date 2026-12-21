@@ -131,7 +131,7 @@ function Hud:_buildPanel()
 	Create("UICorner", gauge, { CornerRadius = UDim.new(0, 7) })
 	self.driftFill = Create("Frame", gauge, {
 		Name = "DriftFill",
-		Size = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.fromScale(0, 1),
 		BorderSizePixel = 0,
 		Visible = false,
 	})
@@ -170,7 +170,7 @@ function Hud:_buildOverlay()
 	self.banner = Create("TextLabel", self.gui, {
 		Name = "Banner",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.26, 0),
+		Position = UDim2.fromScale(0.5, 0.26),
 		Size = UDim2.fromOffset(780, 64),
 		BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBlack,
@@ -259,7 +259,7 @@ end
 function Hud:_updateDrift(drive)
 	local charge = math.clamp(drive.driftCharge / Config.DRIFT_CHARGE_ORANGE, 0, 1)
 	local style = GAUGE[drive.driftTier]
-	self.driftFill.Size = UDim2.new(charge, 0, 1, 0)
+	self.driftFill.Size = UDim2.fromScale(charge, 1)
 	self.driftFill.Visible = charge > 0.004
 	self.driftFill.BackgroundColor3 = style.fill
 	self.driftLabel.TextColor3 = style.text

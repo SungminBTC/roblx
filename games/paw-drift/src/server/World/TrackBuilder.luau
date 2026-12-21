@@ -146,7 +146,7 @@ local function buildTitleSurface(board, name, face)
 		local dot = Create("Frame", surface, {
 			Name = "AccentDot" .. sideName(side),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(side < 0 and 0.05 or 0.95, 0, 0.5, 0),
+			Position = UDim2.fromScale(side < 0 and 0.05 or 0.95, 0.5),
 			Size = UDim2.fromOffset(22, 22),
 			BackgroundColor3 = side < 0 and MASCOT.mint or MASCOT.pink,
 			BorderSizePixel = 0,
@@ -181,7 +181,13 @@ local function buildStartArch(track, spline)
 	-- Title sign above the checkered banner, readable from both directions
 	for _, side in ipairs(SIDES) do
 		local cframe = arch * CFrame.new(side * 10, 18.4, 0)
-		PartFactory.part(folder, "TitleSignPost" .. sideName(side), Vector3.new(1.2, 1.1, 1.2), cframe, COLORS.wallAccent)
+		PartFactory.part(
+			folder,
+			"TitleSignPost" .. sideName(side),
+			Vector3.new(1.2, 1.1, 1.2),
+			cframe,
+			COLORS.wallAccent
+		)
 	end
 	local signCFrame = arch * CFrame.new(0, 21.9, 0)
 	PartFactory.part(folder, "TitleSignFrame", Vector3.new(31.6, 6.6, 0.5), signCFrame, MASCOT.cream, { touch = false })

@@ -32,7 +32,10 @@ return function(t)
 				w = panelWidth,
 				h = panelHeight,
 			})
-			table.insert(rects, { name = "Badge", x = 14, y = HudLayout.badgeTop(height), w = 172 * scale, h = 36 * scale })
+			table.insert(
+				rects,
+				{ name = "Badge", x = 14, y = HudLayout.badgeTop(height), w = 172 * scale, h = 36 * scale }
+			)
 
 			for i, a in ipairs(rects) do
 				local inside = a.x >= 0 and a.y >= 0 and a.x + a.w <= width and a.y + a.h <= height

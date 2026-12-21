@@ -9,14 +9,20 @@ return function(t)
 	local function run(state, seconds, input)
 		local events = {}
 		for _ = 1, math.floor(seconds / DT + 0.5) do
-			DriveModel.step(state, {
-				throttle = input.throttle or 0,
-				steer = input.steer or 0,
-				drift = input.drift == true,
-				useN2O = input.useN2O == true,
-			}, DT, Config, function(event)
-				table.insert(events, event)
-			end)
+			DriveModel.step(
+				state,
+				{
+					throttle = input.throttle or 0,
+					steer = input.steer or 0,
+					drift = input.drift == true,
+					useN2O = input.useN2O == true,
+				},
+				DT,
+				Config,
+				function(event)
+					table.insert(events, event)
+				end
+			)
 		end
 		return events
 	end
