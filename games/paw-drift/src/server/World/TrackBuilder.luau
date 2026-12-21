@@ -107,7 +107,7 @@ end
 local function buildBoostPads(track, spline)
 	local folder = PartFactory.folder(track, "BoostPads")
 	local neon = { material = Enum.Material.Neon, touch = false }
-	for _, pad in ipairs(Layout.BOOST_PADS) do
+	for padIndex, pad in ipairs(Layout.BOOST_PADS) do
 		local position, tangent = spline:pointAt(pad.arc)
 		local center = position + Vector3.new(0, 0.10, 0)
 		local cframe = CFrame.lookAt(center, center + tangent)
@@ -116,7 +116,21 @@ local function buildBoostPads(track, spline)
 		for stripe = -1, 1 do
 			local name = string.format("%s_Stripe%d", pad.name, stripe + 2)
 			local stripeCFrame = cframe * CFrame.new(0, 0.13, stripe * 3.2)
-			PartFactory.part(folder, name, Vector3.new(20, 0.06, 1.1), stripeCFrame, COLORS.padStripe, neon)
+			local bar = PartFactory.part(folder, name, Vector3.new(20, 0.06, 1.1), stripeCFrame, COLORS.padStripe, neon)
+			bar:SetAttribute("PadDeco", "stripe")
+			bar:SetAttribute("PadDecoIndex", padIndex * 10 + stripe + 2)
+		end
+		-- Glowing chevrons that the client pulses in a flowing wave
+		for arrow = 0, 2 do
+			local z = -3.3 + arrow * 3.3
+			for _, side in ipairs(SIDES) do
+				local armName = string.format("%s_Arrow%d_%s", pad.name, arrow + 1, sideName(side))
+				local armCFrame = cframe * CFrame.new(side * 1.35, 0.2, z) * CFrame.Angles(0, side * math.rad(38), 0)
+				local arm =
+					PartFactory.part(folder, armName, Vector3.new(3.6, 0.07, 0.42), armCFrame, COLORS.padChevron, neon)
+				arm:SetAttribute("PadDeco", "chevron")
+				arm:SetAttribute("PadDecoIndex", padIndex * 10 + arrow)
+			end
 		end
 	end
 end

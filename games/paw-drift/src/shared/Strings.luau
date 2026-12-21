@@ -9,7 +9,7 @@ local Strings = {}
 
 local LOCALES = {
 	en = {
-		hint = "W/S gas & brake   A/D steer   Hold Shift (or Space) = drift   E = N2O   R = reset",
+		hint = "W/S gas · A/D steer · Shift/Space drift · E N2O · R reset",
 		charging = "Charging...",
 		blueTurbo = "Blue mini-turbo",
 		orangeTurbo = "Orange mini-turbo!",
@@ -26,7 +26,7 @@ local LOCALES = {
 		noKart = "All karts are taken. You'll get the next free one.",
 	},
 	ko = {
-		hint = "W/S 가속·브레이크   A/D 조향   Shift(또는 Space) 홀드 = 드리프트   E = N2O   R = 리셋",
+		hint = "W/S 가속·브레이크 · A/D 조향 · Shift/Space 드리프트 · E N2O · R 리셋",
 		charging = "충전 중...",
 		blueTurbo = "블루 미니터보",
 		orangeTurbo = "오렌지 미니터보!",

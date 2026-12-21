@@ -64,7 +64,46 @@ local CLASSES = {
 	},
 	Part = { "BasePart", { Shape = Enum.PartType.Block } },
 	SpawnLocation = { "Part", { Neutral = false, Duration = 10 } },
-	VehicleSeat = { "BasePart", { MaxSpeed = 25, Torque = 10, TurnSpeed = 1, Occupant = ANY } },
+	VehicleSeat = {
+		"BasePart",
+		{ MaxSpeed = 25, Torque = 10, TurnSpeed = 1, Occupant = ANY, HeadsUpDisplay = true },
+	},
+
+	ParticleEmitter = {
+		"Instance",
+		{
+			Enabled = ANY,
+			Rate = ANY,
+			Lifetime = ANY,
+			Speed = ANY,
+			SpreadAngle = ANY,
+			Acceleration = ANY,
+			Size = ANY,
+			Transparency = ANY,
+			Color = ANY,
+			LightEmission = ANY,
+			LightInfluence = ANY,
+			EmissionDirection = ANY,
+			Rotation = ANY,
+			RotSpeed = ANY,
+			Squash = ANY,
+		},
+	},
+	Trail = {
+		"Instance",
+		{
+			Enabled = ANY,
+			Attachment0 = ANY,
+			Attachment1 = ANY,
+			Lifetime = ANY,
+			MinLength = ANY,
+			FaceCamera = ANY,
+			Color = ANY,
+			Transparency = ANY,
+			WidthScale = ANY,
+			LightEmission = ANY,
+		},
+	},
 
 	LinearVelocity = {
 		"Instance",
@@ -113,6 +152,7 @@ local CLASSES = {
 			BackgroundTransparency = 0,
 			BorderSizePixel = 1,
 			Visible = true,
+			Rotation = 0,
 		},
 	},
 	Frame = { "GuiObject", {} },
@@ -129,6 +169,7 @@ local CLASSES = {
 			TextStrokeTransparency = 1,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Center,
+			TextWrapped = false,
 		},
 	},
 	TextButton = { "TextLabel", { AutoButtonColor = true } },
@@ -172,8 +213,12 @@ local CLASSES = {
 			EnvironmentDiffuseScale = 0,
 			EnvironmentSpecularScale = 0,
 			ShadowSoftness = 0,
+			ExposureCompensation = 0,
 		},
 	},
+	Clouds = { "Instance", { Cover = 0, Density = 0, Color = WHITE, Enabled = false } },
+	ServerStorage = { "Instance", {} },
+	GuiService = { "Instance", {} },
 }
 
 -- stylua: ignore
@@ -190,7 +235,7 @@ end
 -- stylua: ignore
 local SERVICES = {
 	"Workspace", "Players", "ReplicatedStorage", "ServerScriptService", "StarterPlayer", "RunService",
-	"LocalizationService", "UserInputService", "Lighting",
+	"LocalizationService", "UserInputService", "Lighting", "ServerStorage", "GuiService",
 }
 
 -- Resolves a class's inherited defaults once.
@@ -483,6 +528,21 @@ function RobloxWorld.new(host, globals)
 		setParent(self, nil)
 		data[self].destroyed = true
 	end
+	function methods:Clone()
+		local state = data[self]
+		local copy = newInstance(state.className)
+		for key, value in pairs(state.values) do
+			data[copy].values[key] = value
+		end
+		for key, value in pairs(state.attributes) do
+			data[copy].attributes[key] = value
+		end
+		for _, child in ipairs(state.children) do
+			local childCopy = child:Clone()
+			childCopy.Parent = copy
+		end
+		return copy
+	end
 
 	-- Models and parts
 	function methods:PivotTo(cframe)
@@ -550,6 +610,9 @@ function RobloxWorld.new(host, globals)
 	function methods:IsKeyDown(key)
 		return world.keys[key] == true
 	end
+	function methods:GetGuiInset()
+		return Vector2.new(0, 36), Vector2.new(0, 0)
+	end
 
 	-- DataModel ---------------------------------------------------------------
 
@@ -583,7 +646,21 @@ function RobloxWorld.new(host, globals)
 		table.insert(world.output, table.concat({ ... }, " "))
 	end
 	base.Instance = { new = newInstance }
-	for _, name in ipairs({ "Vector2", "Vector3", "CFrame", "UDim", "UDim2", "Color3", "PhysicalProperties", "Enum" }) do
+	for _, name in ipairs({
+		"Vector2",
+		"Vector3",
+		"CFrame",
+		"UDim",
+		"UDim2",
+		"Color3",
+		"PhysicalProperties",
+		"NumberRange",
+		"NumberSequence",
+		"NumberSequenceKeypoint",
+		"ColorSequence",
+		"ColorSequenceKeypoint",
+		"Enum",
+	}) do
 		base[name] = RobloxTypes[name]
 	end
 	base.require = function(module)

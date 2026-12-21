@@ -216,8 +216,8 @@ function TouchControls:setVisible(visible)
 end
 
 -- Positions the buttons and returns where the HUD panel's right edge should go.
-function TouchControls:layout(width, height, scale)
-	local layout = HudLayout.touch(width, height, scale)
+function TouchControls:layout(width, height, scale, topInset)
+	local layout = HudLayout.touch(width, height, scale, topInset)
 	for name, rect in pairs(layout.buttons) do
 		local object = self.buttons[name].object
 		object.Position = UDim2.fromOffset(rect.x, rect.y)

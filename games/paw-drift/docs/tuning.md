@@ -51,4 +51,17 @@ Keep `FORCE_TOUCH_CONTROLS` off when you commit. It would show the buttons to ev
 | --- | --- | --- |
 | `ENABLE_MASCOTS` | `true` | Builds and animates the mascots |
 | `MASCOT_ANIM_RANGE` | `420` | Distance in studs beyond which mascots stop moving |
-| `MASCOT_ANIM_MAX_PARTS` | `360` | Most parts animated per frame. Lower it if phones struggle. |
+| `MASCOT_ANIM_MAX_PARTS` | `360` | Most parts animated per frame (mascots plus grandstand crowd). Lower it if phones struggle. |
+
+## Scenery and effects (v1.4)
+
+| Value | Default | Effect |
+| --- | --- | --- |
+| `ENABLE_SCENERY` | `true` | Builds trees, hills, grandstands, trackside props and landmarks |
+| `EFFECTS_ENABLED` | `true` | Drift sparks, smoke, skid trails and exhaust flames |
+| `SPEED_LINES_ENABLED` | `true` | Subtle screen-edge lines during boosts |
+| `DRIFT_SPARK_COLOR_BLUE`, `DRIFT_SPARK_COLOR_ORANGE` | sky blue, orange | Spark colour for charge tier 1 and tier 2 |
+| `EXHAUST_COLOR_TURBO`, `EXHAUST_COLOR_N2O`, `EXHAUST_COLOR_PAD` | orange, cyan, mint | Exhaust flame colour per boost type |
+| `PAD_PULSE_SPEED` | `5.5` | Wave speed of the boost-pad chevron pulse |
+| `BOOST_FOV_KICK` | `7` | Extra degrees of FOV that pop in when a boost starts |
+| `BOOST_CAMERA_PULLBACK` | `2.2` | Studs the camera eases back during a boost |

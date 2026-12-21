@@ -167,4 +167,122 @@ return function(t)
 		world:startClient()
 		expect.truthy(string.find(player.PlayerGui.KartHud.HintLabel.Text, "드리프트", 1, true))
 	end)
+
+	t.test("Roblox's VehicleSeat speed bar stays hidden on server and client", function()
+		local s = session()
+		for _, kart in ipairs(s.world.workspace.Karts:GetChildren()) do
+			expect.equal(kart.Seat.HeadsUpDisplay, false, kart.Name)
+		end
+		-- Even if the property is flipped back, the client re-applies it when seated
+		s.kart.Seat.HeadsUpDisplay = true
+		local humanoid = s.player.Character:FindFirstChildOfClass("Humanoid")
+		humanoid.Seated:Fire(true, s.kart.Seat)
+		s.world:step(1 / 60)
+		expect.equal(s.kart.Seat.HeadsUpDisplay, false)
+	end)
+
+	t.test("the HUD badge, panel and hint stay on screen at every size", function()
+		local world = t.newWorld()
+		world:startServer()
+		local player = world:addPlayer("Mina", true)
+		world:startClient()
+		world:run(0.3)
+		local sizes = {
+			{ 1280, 720 },
+			{ 1024, 768 },
+			{ 844, 390 },
+			{ 568, 320 },
+			{ 700, 400 },
+		}
+		for _, size in ipairs(sizes) do
+			local width, height = size[1], size[2]
+			world.camera.ViewportSize = Vector2.new(width, height)
+			world:run(0.05)
+			local hudGui = player.PlayerGui.KartHud
+			local badge = hudGui.TitleBadge
+			local badgeX, badgeY = badge.AbsolutePosition.X, badge.AbsolutePosition.Y
+			local badgeW, badgeH = badge.AbsoluteSize.X, badge.AbsoluteSize.Y
+			expect.truthy(badgeX >= 0 and badgeX + badgeW <= width, "badge off screen at " .. width)
+			expect.truthy(badgeY >= 36, "badge under the top bar at " .. width)
+			expect.truthy(badgeY + badgeH <= height, "badge off screen at " .. height)
+			expect.truthy(math.abs((badgeX + badgeW * 0.5) - width * 0.5) <= 1, "badge not centred")
+
+			local panel = hudGui.Panel
+			local px, py = panel.AbsolutePosition.X, panel.AbsolutePosition.Y
+			local pw, ph = panel.AbsoluteSize.X, panel.AbsoluteSize.Y
+			expect.truthy(px >= 0 and px + pw <= width, "panel clipped on the right at " .. width)
+			expect.truthy(py >= 0 and py + ph <= height, "panel off screen at " .. height)
+			expect.near(width - (px + pw), 16, 1, "panel right margin")
+			for _, child in ipairs(panel:GetChildren()) do
+				if child:IsA("GuiObject") then
+					local cw = child.AbsolutePosition.X + child.AbsoluteSize.X
+					expect.truthy(cw <= px + pw + 0.5, child.Name .. " spills out of the panel")
+				end
+			end
+
+			local hint = hudGui.HintLabel
+			expect.equal(hint.TextScaled, true)
+			expect.equal(hint.TextXAlignment, Enum.TextXAlignment.Center)
+			local hx, hw = hint.AbsolutePosition.X, hint.AbsoluteSize.X
+			expect.truthy(hx >= 0 and hx + hw <= width, "hint clipped at " .. width)
+			expect.truthy(hx + hw <= px, "hint runs under the panel at " .. width)
+		end
+	end)
+
+	t.test("touch reset button sits below the top bar", function()
+		local world = t.newWorld()
+		local input = world.game:GetService("UserInputService")
+		input.TouchEnabled = true
+		world.camera.ViewportSize = Vector2.new(844, 390)
+		world:startServer()
+		local player = world:addPlayer("Mina", true)
+		world:startClient()
+		world:run(0.5)
+		local reset = player.PlayerGui.KartTouch.Reset
+		expect.truthy(reset.AbsolutePosition.Y >= 36, "reset button under the top bar")
+		local panel = player.PlayerGui.KartHud.Panel
+		expect.truthy(panel.AbsolutePosition.X + panel.AbsoluteSize.X <= 844 - 16, "panel overlaps the touch buttons")
+	end)
+
+	t.test("boosting turns on exhaust flames, speed lines and pulsing pads", function()
+		local s = session()
+		key(s.world, KEY.W, true)
+		s.world:run(1.4)
+		local remotes = s.world.game:GetService("ReplicatedStorage").Remotes
+		remotes.BoostPad:FireClient(s.player, s.config.PAD_POWER, s.config.PAD_TIME)
+		s.world:run(0.25)
+		local flames = 0
+		for _, d in ipairs(s.kart:GetDescendants()) do
+			if d:IsA("ParticleEmitter") and d.Name == "ExhaustFlame" then
+				flames += 1
+				expect.equal(d.Enabled, true, "exhaust flame on while boosting")
+			end
+		end
+		expect.equal(flames, 2)
+		local lines = s.player.PlayerGui.SpeedLines
+		expect.truthy(lines ~= nil, "speed lines missing")
+		local visible = 0
+		for _, line in ipairs(lines:GetChildren()) do
+			if line.BackgroundTransparency < 0.95 then
+				visible += 1
+			end
+		end
+		expect.truthy(visible >= 1, "speed lines did not fade in during the boost")
+
+		local pulsed = 0
+		for _, part in ipairs(s.world.workspace.KartTrack.BoostPads:GetChildren()) do
+			if part:GetAttribute("PadDeco") and part.Transparency < 0.6 then
+				pulsed += 1
+			end
+		end
+		expect.truthy(pulsed >= 1, "boost pad chevrons did not pulse")
+
+		s.world:run(s.config.PAD_TIME + 0.4)
+		key(s.world, KEY.W, false)
+		for _, d in ipairs(s.kart:GetDescendants()) do
+			if d:IsA("ParticleEmitter") and d.Name == "ExhaustFlame" then
+				expect.equal(d.Enabled, false, "exhaust flame should stop after the boost")
+			end
+		end
+	end)
 end

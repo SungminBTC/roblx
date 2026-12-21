@@ -14,6 +14,8 @@ function Kart.new(model)
 	if not (chassis and chassis:IsA("BasePart") and seat and seat:IsA("VehicleSeat")) then
 		return nil
 	end
+	-- Never show Roblox's built-in VehicleSeat speed bar next to our own HUD
+	seat.HeadsUpDisplay = false
 	return setmetatable({
 		model = model,
 		chassis = chassis,
@@ -58,6 +60,7 @@ end
 
 -- Seats the driver's character. Returns false when it is missing or dead.
 function Kart:seatDriver()
+	self.seat.HeadsUpDisplay = false
 	local character = self.driver and self.driver.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
