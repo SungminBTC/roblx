@@ -54,7 +54,7 @@ jobs:
       group: deploy-${{ matrix.game }}
     steps:
       - uses: actions/checkout@v6
-      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: CompeyDev/setup-rokit@v0.2.2
       - name: Build
         env:
           GAME: ${{ matrix.game }}

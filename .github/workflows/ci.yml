@@ -16,7 +16,7 @@ jobs:
         run: python3 scripts/validate.py
       - name: Test repository scripts
         run: python3 -m unittest discover -s scripts/tests
-      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: CompeyDev/setup-rokit@v0.2.2
       - name: Test games
         run: lune run tools/testing/run.luau
       - name: Test the game template
@@ -38,7 +38,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v6
-      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: CompeyDev/setup-rokit@v0.2.2
       - run: stylua --check games packages templates tools
       - run: selene games packages templates
         if: always()
